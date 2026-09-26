@@ -541,7 +541,7 @@ export function ItemsTableView({
                         {unitLabel || 'units'}
                         {isPackDefined && currentParBase > 0 && (
                           <span style={{ fontSize: '0.6875rem', color: 'var(--text-tertiary)', opacity: 0.85, marginLeft: '4px' }}>
-                            ({currentParBase} {currentBaseUnitName})
+                            ({mult} {currentBaseUnitName})
                           </span>
                         )}
                       </div>
