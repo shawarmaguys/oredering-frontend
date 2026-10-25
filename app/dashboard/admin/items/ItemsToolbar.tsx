@@ -29,7 +29,7 @@ export function ItemsToolbar({
   onVendorFilterChange,
   productTypeFilter = 'all',
   onProductTypeFilterChange,
-  statusFilter = 'all',
+  statusFilter = 'active',
   onStatusFilterChange,
   viewMode,
   onViewModeChange,
@@ -69,8 +69,8 @@ export function ItemsToolbar({
         {/* Status filter */}
         {onStatusFilterChange && (
           <select className="input" style={{ flex: '0 0 auto', width: 'auto' }} value={statusFilter} onChange={e => onStatusFilterChange(e.target.value)}>
-            <option value="all">All Status</option>
             <option value="active">Active Only</option>
+            <option value="all">All Status</option>
             <option value="inactive">Inactive Only</option>
           </select>
         )}

@@ -35,9 +35,9 @@ export function useItemsStore(_initialContextVendors?: Vendor[]) {
 
   const [statusFilter, setStatusFilterState] = useState<string>(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem(LS_STATUS_KEY) || 'all';
+      return localStorage.getItem(LS_STATUS_KEY) || 'active';
     }
-    return 'all';
+    return 'active';
   });
 
   const [search, setSearch] = useState('');
@@ -88,7 +88,7 @@ export function useItemsStore(_initialContextVendors?: Vendor[]) {
     setStatusFilterState(val);
     setVisibleCount(BATCH_SIZE);
     if (typeof window !== 'undefined') {
-      if (val !== 'all') localStorage.setItem(LS_STATUS_KEY, val);
+      if (val !== 'active') localStorage.setItem(LS_STATUS_KEY, val);
       else localStorage.removeItem(LS_STATUS_KEY);
     }
   }, []);
