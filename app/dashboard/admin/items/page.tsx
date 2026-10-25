@@ -143,25 +143,34 @@ export default function ItemsPage() {
             'displayUnitName',
             'baseUnitName',
             'multiplier',
-            'isActive',
           ];
           const hasMetaChange = metaFields.some((f) => edits[f] !== undefined);
 
           if (hasMetaChange) {
-            await api.items.update(itemId, {
-              displayName: originalItem.displayName,
-              productTypeId: edits.productTypeId !== undefined ? edits.productTypeId : (originalItem.productTypeId || null),
-              productCode: edits.productCode !== undefined ? edits.productCode : (originalItem.productCode || undefined),
-              note: edits.note !== undefined ? edits.note : (originalItem.note || undefined),
-              displayUnitName: edits.displayUnitName !== undefined ? edits.displayUnitName : (originalItem.displayUnitName || ''),
-              baseUnitName: edits.baseUnitName !== undefined ? edits.baseUnitName : originalItem.baseUnitName,
-              multiplier: edits.multiplier !== undefined ? edits.multiplier : (Number(originalItem.multiplier) || 1),
-              isActive: edits.isActive !== undefined ? edits.isActive : originalItem.isActive,
-            });
+            await api.items.update(
+              itemId,
+              {
+                displayName: originalItem.displayName,
+                productTypeId: edits.productTypeId !== undefined ? edits.productTypeId : (originalItem.productTypeId || null),
+                productCode: edits.productCode !== undefined ? edits.productCode : (originalItem.productCode || undefined),
+                note: edits.note !== undefined ? edits.note : (originalItem.note || undefined),
+                displayUnitName: edits.displayUnitName !== undefined ? edits.displayUnitName : (originalItem.displayUnitName || ''),
+                baseUnitName: edits.baseUnitName !== undefined ? edits.baseUnitName : originalItem.baseUnitName,
+                multiplier: edits.multiplier !== undefined ? edits.multiplier : (Number(originalItem.multiplier) || 1),
+              },
+              selectedLocationId && selectedLocationId !== 'all' ? selectedLocationId : undefined
+            );
           }
 
-          if (edits.parLevel !== undefined && selectedLocationId && selectedLocationId !== 'all') {
-            await api.items.assignToLocation(itemId, selectedLocationId, edits.parLevel);
+          const hasLocationChange =
+            (edits.parLevel !== undefined || edits.isActive !== undefined) &&
+            selectedLocationId &&
+            selectedLocationId !== 'all';
+
+          if (hasLocationChange) {
+            const targetPar = edits.parLevel !== undefined ? edits.parLevel : (originalItem.parLevel ?? 0);
+            const targetIsActive = edits.isActive !== undefined ? edits.isActive : (originalItem.isActive ?? true);
+            await api.items.assignToLocation(itemId, selectedLocationId, targetPar, targetIsActive);
           }
         })
       );

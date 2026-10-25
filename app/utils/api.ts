@@ -159,13 +159,16 @@ export const api = {
       return request<any[]>(`/items/unassigned${query}`);
     },
     create: (data: any) => request<any>('/items', { method: 'POST', body: JSON.stringify(data) }),
-    update: (id: string, data: any) => request<any>(`/items/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+    update: (id: string, data: any, locationId?: string) => {
+      const query = locationId && locationId !== 'all' ? `?location_id=${locationId}` : '';
+      return request<any>(`/items/${id}${query}`, { method: 'PATCH', body: JSON.stringify(data) });
+    },
     delete: (id: string, locationId?: string) => {
       const query = locationId && locationId !== 'all' ? `?location_id=${locationId}` : '';
       return request<any>(`/items/${id}${query}`, { method: 'DELETE' });
     },
-    assignToLocation: (id: string, locationId: string, parLevel?: number) =>
-      request<any>(`/items/${id}/locations/${locationId}`, { method: 'POST', body: JSON.stringify({ parLevel }) }),
+    assignToLocation: (id: string, locationId: string, parLevel?: number, isActive?: boolean) =>
+      request<any>(`/items/${id}/locations/${locationId}`, { method: 'POST', body: JSON.stringify({ parLevel, isActive }) }),
     removeFromLocation: (id: string, locationId: string) =>
       request<any>(`/items/${id}/locations/${locationId}`, { method: 'DELETE' }),
     addBackupVendor: (id: string, vendorId: string) =>

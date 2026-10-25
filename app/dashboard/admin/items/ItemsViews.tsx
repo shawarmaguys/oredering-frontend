@@ -102,6 +102,11 @@ export function ItemTileCard({ item, onEdit, onDelete }: ItemTileCardProps) {
                   {item.productType.name}
                 </span>
               )}
+              {!item.isActive && (
+                <span className="badge" style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.3)', fontSize: '0.7rem' }}>
+                  Inactive
+                </span>
+              )}
             </div>
             {item.spanishName && <span style={{ fontSize: '0.8125rem', color: 'var(--accent)', fontStyle: 'italic', display: 'block' }}>🇪🇸 {item.spanishName}</span>}
             {item.vendor && <span style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>{item.vendor.displayName}</span>}
