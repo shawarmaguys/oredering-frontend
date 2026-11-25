@@ -366,13 +366,18 @@ export function ItemsTableView({
               const mult = currentMultiplier > 0 ? currentMultiplier : 1;
               const isPackDefined = hasPack && mult > 1;
 
+              const initialMult = isSecondaryConfigured ? (Number(item.multiplier) || 1) : 1;
               const originalParBase = item.parLevel ?? 0;
+              const originalDisplayPar = isSecondaryConfigured
+                ? originalParBase / initialMult
+                : originalParBase;
               const currentParBase =
                 itemEdits.parLevel !== undefined ? itemEdits.parLevel : originalParBase;
 
-              const displayParVal = isPackDefined
-                ? currentParBase / mult
-                : currentParBase;
+              const displayParVal =
+                itemEdits.parLevel !== undefined
+                  ? (isPackDefined ? itemEdits.parLevel / mult : itemEdits.parLevel)
+                  : originalDisplayPar;
               const formattedParVal = Number.isInteger(displayParVal)
                 ? displayParVal
                 : Math.round(displayParVal * 100) / 100;
