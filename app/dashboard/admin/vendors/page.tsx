@@ -36,6 +36,12 @@ export default function VendorsPage() {
   const [address3, setAddress3] = useState('');
   const [departmentId, setDepartmentId] = useState('');
 
+  useEffect(() => {
+    if (!departmentId && departments.length > 0) {
+      setDepartmentId(departments[0].id);
+    }
+  }, [departments, departmentId]);
+
   // View / filter / sort state
   const [viewMode, setViewMode] = useState<'tile' | 'list'>('list');
   const [search, setSearch] = useState('');
@@ -136,6 +142,7 @@ export default function VendorsPage() {
     setError('');
 
     try {
+      const resolvedDepartmentId = departmentId || departments[0]?.id || '';
       await api.vendors.create({
         displayName,
         channelName: channelName || undefined,
@@ -145,7 +152,7 @@ export default function VendorsPage() {
         address1: address1 || undefined,
         address2: address2 || undefined,
         address3: address3 || undefined,
-        departmentId,
+        departmentId: resolvedDepartmentId,
         locationId: selectedLocationId,
       });
 
@@ -407,120 +414,120 @@ export default function VendorsPage() {
                   gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
                   gap: '24px'
                 }} className="stagger">
-                {filtered.map((vendor) => (
-                  <div
-                    key={vendor.id}
-                    className="card card-hover"
-                    style={{
-                      padding: '24px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      gap: '20px',
-                      position: 'relative'
-                    }}
-                  >
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-                        <div style={{ minWidth: 0 }}>
-                          <h3 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {vendor.displayName}
-                          </h3>
-                          {vendor.department && (
-                            <span className="badge badge-teal" style={{ marginTop: '6px' }}>
-                              {vendor.department.code}
-                            </span>
+                  {filtered.map((vendor) => (
+                    <div
+                      key={vendor.id}
+                      className="card card-hover"
+                      style={{
+                        padding: '24px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        gap: '20px',
+                        position: 'relative'
+                      }}
+                    >
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+                          <div style={{ minWidth: 0 }}>
+                            <h3 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {vendor.displayName}
+                            </h3>
+                            {vendor.department && (
+                              <span className="badge badge-teal" style={{ marginTop: '6px' }}>
+                                {vendor.department.code}
+                              </span>
+                            )}
+                          </div>
+                          {isAdmin && (
+                            <div style={{ display: 'flex', gap: '6px' }}>
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(vendor)}
+                                className="btn btn-secondary btn-sm"
+                                style={{ padding: '4px 8px', borderRadius: 'var(--radius-sm)' }}
+                                title="Edit Vendor"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" style={{ width: 12, height: 12 }}>
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                                </svg>
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteClick(vendor.id, vendor.displayName, vendor.locationVendors?.length)}
+                                className="btn btn-secondary btn-sm"
+                                style={{ padding: '4px 8px', borderRadius: 'var(--radius-sm)', color: '#ef4444', borderColor: '#fca5a5' }}
+                                title="Delete Vendor"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" style={{ width: 12, height: 12 }}>
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                </svg>
+                                Delete
+                              </button>
+                            </div>
                           )}
                         </div>
-                        {isAdmin && (
-                          <div style={{ display: 'flex', gap: '6px' }}>
-                            <button
-                              type="button"
-                              onClick={() => openEditModal(vendor)}
-                              className="btn btn-secondary btn-sm"
-                              style={{ padding: '4px 8px', borderRadius: 'var(--radius-sm)' }}
-                              title="Edit Vendor"
-                            >
-                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" style={{ width: 12, height: 12 }}>
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
-                              </svg>
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteClick(vendor.id, vendor.displayName, vendor.locationVendors?.length)}
-                              className="btn btn-secondary btn-sm"
-                              style={{ padding: '4px 8px', borderRadius: 'var(--radius-sm)', color: '#ef4444', borderColor: '#fca5a5' }}
-                              title="Delete Vendor"
-                            >
-                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" style={{ width: 12, height: 12 }}>
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                              </svg>
-                              Delete
-                            </button>
-                          </div>
-                        )}
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.8125rem' }}>
+                          {vendor.department && (
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <span style={{ color: 'var(--text-tertiary)', fontWeight: 500, width: '48px', flexShrink: 0 }}>Dept:</span>
+                              <span style={{ color: 'var(--text-secondary)' }}>{vendor.department.fullName}</span>
+                            </div>
+                          )}
+                          {vendor.channelName && (
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                              <span style={{ color: 'var(--text-tertiary)', fontWeight: 500, width: '48px', flexShrink: 0 }}>Slack:</span>
+                              <span className="mono" style={{
+                                color: 'var(--accent)',
+                                backgroundColor: 'var(--accent-subtle)',
+                                padding: '1px 6px',
+                                borderRadius: '4px',
+                                border: '1px solid var(--accent-border)',
+                                fontSize: '0.75rem'
+                              }}>
+                                #{vendor.channelName}
+                              </span>
+                            </div>
+                          )}
+                          {vendor.email && (
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <span style={{ color: 'var(--text-tertiary)', fontWeight: 500, width: '48px', flexShrink: 0 }}>Email:</span>
+                              <span style={{ color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{vendor.email}</span>
+                            </div>
+                          )}
+                          {vendor.phone && (
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <span style={{ color: 'var(--text-tertiary)', fontWeight: 500, width: '48px', flexShrink: 0 }}>Phone:</span>
+                              <span style={{ color: 'var(--text-secondary)' }}>{vendor.phone}</span>
+                            </div>
+                          )}
+                          {vendor.address1 && (
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <span style={{ color: 'var(--text-tertiary)', fontWeight: 500, width: '48px', flexShrink: 0 }}>Addr:</span>
+                              <span style={{ color: 'var(--text-secondary)', lineHeight: 1.4 }} className="line-clamp-2">
+                                {[vendor.address1, vendor.address2, vendor.address3].filter(Boolean).join(', ')}
+                              </span>
+                            </div>
+                          )}
+                        </div>
                       </div>
 
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.8125rem' }}>
-                        {vendor.department && (
-                          <div style={{ display: 'flex', gap: '8px' }}>
-                            <span style={{ color: 'var(--text-tertiary)', fontWeight: 500, width: '48px', flexShrink: 0 }}>Dept:</span>
-                            <span style={{ color: 'var(--text-secondary)' }}>{vendor.department.fullName}</span>
-                          </div>
-                        )}
-                        {vendor.channelName && (
-                          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                            <span style={{ color: 'var(--text-tertiary)', fontWeight: 500, width: '48px', flexShrink: 0 }}>Slack:</span>
-                            <span className="mono" style={{
-                              color: 'var(--accent)',
-                              backgroundColor: 'var(--accent-subtle)',
-                              padding: '1px 6px',
-                              borderRadius: '4px',
-                              border: '1px solid var(--accent-border)',
-                              fontSize: '0.75rem'
-                            }}>
-                              #{vendor.channelName}
-                            </span>
-                          </div>
-                        )}
-                        {vendor.email && (
-                          <div style={{ display: 'flex', gap: '8px' }}>
-                            <span style={{ color: 'var(--text-tertiary)', fontWeight: 500, width: '48px', flexShrink: 0 }}>Email:</span>
-                            <span style={{ color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{vendor.email}</span>
-                          </div>
-                        )}
-                        {vendor.phone && (
-                          <div style={{ display: 'flex', gap: '8px' }}>
-                            <span style={{ color: 'var(--text-tertiary)', fontWeight: 500, width: '48px', flexShrink: 0 }}>Phone:</span>
-                            <span style={{ color: 'var(--text-secondary)' }}>{vendor.phone}</span>
-                          </div>
-                        )}
-                        {vendor.address1 && (
-                          <div style={{ display: 'flex', gap: '8px' }}>
-                            <span style={{ color: 'var(--text-tertiary)', fontWeight: 500, width: '48px', flexShrink: 0 }}>Addr:</span>
-                            <span style={{ color: 'var(--text-secondary)', lineHeight: 1.4 }} className="line-clamp-2">
-                              {[vendor.address1, vendor.address2, vendor.address3].filter(Boolean).join(', ')}
-                            </span>
-                          </div>
-                        )}
+                      <div style={{
+                        paddingTop: '12px',
+                        borderTop: '1px solid var(--border-subtle)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        fontSize: '0.6875rem',
+                        color: 'var(--text-tertiary)'
+                      }}>
+                        <span className="mono">ID: {vendor.id.substring(0, 8)}</span>
+                        {vendor.createdAt && <span>Added {new Date(vendor.createdAt).toLocaleDateString()}</span>}
                       </div>
                     </div>
-
-                    <div style={{
-                      paddingTop: '12px',
-                      borderTop: '1px solid var(--border-subtle)',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      fontSize: '0.6875rem',
-                      color: 'var(--text-tertiary)'
-                    }}>
-                      <span className="mono">ID: {vendor.id.substring(0, 8)}</span>
-                      {vendor.createdAt && <span>Added {new Date(vendor.createdAt).toLocaleDateString()}</span>}
-                    </div>
-                  </div>
-                ))}
+                  ))}
                 </div>
               </div>
             ) : (
@@ -1139,7 +1146,7 @@ export default function VendorsPage() {
                                 <input
                                   type="checkbox"
                                   checked={isSelected}
-                                  onChange={() => {}} // Handled by parent div onClick
+                                  onChange={() => { }} // Handled by parent div onClick
                                   style={{ cursor: 'pointer', width: 16, height: 16 }}
                                 />
                                 <div
