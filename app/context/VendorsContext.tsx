@@ -24,7 +24,7 @@ export interface Vendor {
   address3?: string;
   departmentId: string;
   department?: { id: string; code: string; fullName: string };
-  locationVendors?: Array<{ locationId: string }>;
+  locationVendors?: Array<{ locationId: string; email?: string; otherEmails?: string }>;
   createdAt: string;
 }
 

@@ -185,17 +185,21 @@ export default function VendorsPage() {
     setError('');
 
     try {
-      await api.vendors.update(selectedVendor.id, {
-        displayName: editDisplayName,
-        channelName: editChannelName || null,
-        email: editEmail || null,
-        otherEmails: editOtherEmails || null,
-        phone: editPhone || null,
-        address1: editAddress1 || null,
-        address2: editAddress2 || null,
-        address3: editAddress3 || null,
-        departmentId: editDepartmentId,
-      });
+      await api.vendors.update(
+        selectedVendor.id,
+        {
+          displayName: editDisplayName,
+          channelName: editChannelName || null,
+          email: editEmail || null,
+          otherEmails: editOtherEmails || null,
+          phone: editPhone || null,
+          address1: editAddress1 || null,
+          address2: editAddress2 || null,
+          address3: editAddress3 || null,
+          departmentId: editDepartmentId,
+        },
+        selectedLocationId,
+      );
 
       setShowEditModal(false);
       setSelectedVendor(null);
@@ -680,7 +684,9 @@ export default function VendorsPage() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div>
-                    <label className="label" htmlFor="vendor-email">Default Email Address(es)</label>
+                    <label className="label" htmlFor="vendor-email">
+                      Default Email Address(es){activeLocationObj ? ` (${activeLocationObj.name})` : ''}
+                    </label>
                     <input
                       id="vendor-email"
                       type="text"
@@ -690,12 +696,14 @@ export default function VendorsPage() {
                       placeholder="orders@syscowholesale.com"
                     />
                     <span style={{ fontSize: '0.6875rem', color: 'var(--text-tertiary)', display: 'block', marginTop: '4px' }}>
-                      Auto-selected when sending a PO.
+                      Auto-selected when sending a PO from {activeLocationObj?.name || 'this location'}.
                     </span>
                   </div>
 
                   <div>
-                    <label className="label" htmlFor="vendor-other-emails">Other Email Address(es)</label>
+                    <label className="label" htmlFor="vendor-other-emails">
+                      Other Email Address(es){activeLocationObj ? ` (${activeLocationObj.name})` : ''}
+                    </label>
                     <input
                       id="vendor-other-emails"
                       type="text"
@@ -705,7 +713,7 @@ export default function VendorsPage() {
                       placeholder="billing@syscowholesale.com, rep@sysco.com"
                     />
                     <span style={{ fontSize: '0.6875rem', color: 'var(--text-tertiary)', display: 'block', marginTop: '4px' }}>
-                      User can manually select when sending a PO.
+                      User can manually select when sending a PO from {activeLocationObj?.name || 'this location'}.
                     </span>
                   </div>
                 </div>
@@ -865,7 +873,9 @@ export default function VendorsPage() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div>
-                    <label className="label" htmlFor="edit-vendor-email">Default Email Address(es)</label>
+                    <label className="label" htmlFor="edit-vendor-email">
+                      Default Email Address(es){activeLocationObj ? ` (${activeLocationObj.name})` : ''}
+                    </label>
                     <input
                       id="edit-vendor-email"
                       type="text"
@@ -875,12 +885,14 @@ export default function VendorsPage() {
                       placeholder="orders@syscowholesale.com"
                     />
                     <span style={{ fontSize: '0.6875rem', color: 'var(--text-tertiary)', display: 'block', marginTop: '4px' }}>
-                      Auto-selected when sending a PO.
+                      Auto-selected when sending a PO from {activeLocationObj?.name || 'this location'}.
                     </span>
                   </div>
 
                   <div>
-                    <label className="label" htmlFor="edit-vendor-other-emails">Other Email Address(es)</label>
+                    <label className="label" htmlFor="edit-vendor-other-emails">
+                      Other Email Address(es){activeLocationObj ? ` (${activeLocationObj.name})` : ''}
+                    </label>
                     <input
                       id="edit-vendor-other-emails"
                       type="text"
@@ -890,7 +902,7 @@ export default function VendorsPage() {
                       placeholder="billing@syscowholesale.com, rep@sysco.com"
                     />
                     <span style={{ fontSize: '0.6875rem', color: 'var(--text-tertiary)', display: 'block', marginTop: '4px' }}>
-                      User can manually select when sending a PO.
+                      User can manually select when sending a PO from {activeLocationObj?.name || 'this location'}.
                     </span>
                   </div>
                 </div>
@@ -976,7 +988,7 @@ export default function VendorsPage() {
                 <h2>Enable Existing Suppliers</h2>
                 <p>
                   Assign onboarded master suppliers to{' '}
-                  <strong>{activeLocationObj?.name || 'this location'}</strong>.
+                  <strong>{activeLocationObj?.name || 'this location'}</strong>. You can configure location-specific email addresses via Edit after enabling.
                 </p>
               </div>
 

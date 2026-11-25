@@ -106,15 +106,26 @@ export const api = {
       return request<any[]>(`/vendors/unassigned${query}`);
     },
     create: (data: any) => request<any>('/vendors', { method: 'POST', body: JSON.stringify(data) }),
-    update: (id: string, data: any) => request<any>(`/vendors/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+    update: (id: string, data: any, locationId?: string) => {
+      const query = locationId && locationId !== 'all' ? `?location_id=${locationId}` : '';
+      return request<any>(`/vendors/${id}${query}`, { method: 'PATCH', body: JSON.stringify(data) });
+    },
     delete: (id: string, locationId?: string) => {
       const query = locationId && locationId !== 'all' ? `?location_id=${locationId}` : '';
       return request<any>(`/vendors/${id}${query}`, { method: 'DELETE' });
     },
     departments: () => request<any[]>('/vendors/departments'),
     getLocationAssignments: (id: string) => request<any[]>(`/vendors/${id}/locations`),
-    assignToLocation: (id: string, locationId: string) =>
-      request<any>(`/vendors/${id}/locations/${locationId}`, { method: 'POST' }),
+    assignToLocation: (id: string, locationId: string, data?: { email?: string; otherEmails?: string }) =>
+      request<any>(`/vendors/${id}/locations/${locationId}`, {
+        method: 'POST',
+        ...(data ? { body: JSON.stringify(data) } : {}),
+      }),
+    updateLocationEmails: (id: string, locationId: string, data: { email?: string | null; otherEmails?: string | null }) =>
+      request<any>(`/vendors/${id}/locations/${locationId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      }),
     removeFromLocation: (id: string, locationId: string) =>
       request<any>(`/vendors/${id}/locations/${locationId}`, { method: 'DELETE' }),
   },
