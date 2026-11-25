@@ -427,6 +427,7 @@ export default function ItemsPage() {
         {showCreate && (
           <CreateItemModal
             vendors={vendors}
+            defaultVendorId={vendorFilter !== 'all' ? vendorFilter : undefined}
             onClose={() => setShowCreate(false)}
             onCreated={handleCreated}
           />

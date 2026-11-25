@@ -119,16 +119,21 @@ function BackupVendorsSelect({ allVendors, primaryVendorId, selectedIds, onChang
 // ─── Create Modal ─────────────────────────────────────────────────────────────
 interface CreateItemModalProps {
   vendors: Vendor[];
+  defaultVendorId?: string;
   onClose: () => void;
   onCreated: () => void;
 }
 
-export function CreateItemModal({ vendors, onClose, onCreated }: CreateItemModalProps) {
+export function CreateItemModal({ vendors, defaultVendorId, onClose, onCreated }: CreateItemModalProps) {
   const { productTypes } = useProductTypes();
   const { selectedLocationId } = useLocationFilter();
   const [displayName, setDisplayName] = useState('');
   const [spanishName, setSpanishName] = useState('');
-  const [vendorId, setVendorId] = useState(vendors[0]?.id ?? '');
+  const initialVendorId =
+    defaultVendorId && defaultVendorId !== 'all' && vendors.some(v => v.id === defaultVendorId)
+      ? defaultVendorId
+      : (vendors[0]?.id ?? '');
+  const [vendorId, setVendorId] = useState(initialVendorId);
   const [productTypeId, setProductTypeId] = useState('');
   const [baseUnitName, setBaseUnitName] = useState('');
   const [displayUnitName, setDisplayUnitName] = useState('');
