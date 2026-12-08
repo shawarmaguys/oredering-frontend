@@ -70,6 +70,14 @@ export default function VendorsPage() {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [vendorToDelete, setVendorToDelete] = useState<{ id: string; name: string; isLastLocation: boolean } | null>(null);
 
+  // Copy vendor to location state
+  const [successMessage, setSuccessMessage] = useState('');
+  const [copyVendor, setCopyVendor] = useState<Vendor | null>(null);
+  const [copyTargetLocationId, setCopyTargetLocationId] = useState('');
+  const [copyAssignedLocIds, setCopyAssignedLocIds] = useState<string[]>([]);
+  const [copyLoadingAssignments, setCopyLoadingAssignments] = useState(false);
+  const [copySubmitting, setCopySubmitting] = useState(false);
+
   // Enable existing vendors modal state
   const [showEnableModal, setShowEnableModal] = useState(false);
   const [masterVendors, setMasterVendors] = useState<Vendor[]>([]);
@@ -232,6 +240,49 @@ export default function VendorsPage() {
     setDeleteConfirmOpen(true);
   };
 
+  const openCopyModal = async (vendor: Vendor) => {
+    const otherLocs = locations.filter((l) => l.id !== selectedLocationId);
+    setError('');
+    setSuccessMessage('');
+    setCopyVendor(vendor);
+    setCopyTargetLocationId(otherLocs[0]?.id || '');
+    setCopyAssignedLocIds(vendor.locationVendors?.map((lv) => lv.locationId) || []);
+    setCopyLoadingAssignments(true);
+    try {
+      const assignments = await api.vendors.getLocationAssignments(vendor.id);
+      if (Array.isArray(assignments)) {
+        setCopyAssignedLocIds(assignments.map((a: any) => a.locationId));
+      }
+    } catch {
+      // Fall back to cached locationVendors already set above
+    } finally {
+      setCopyLoadingAssignments(false);
+    }
+  };
+
+  const handleCopySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!copyVendor || !copyTargetLocationId || !selectedLocationId) return;
+    setCopySubmitting(true);
+    setError('');
+    try {
+      const res = await api.vendors.copyToLocation(copyVendor.id, {
+        sourceLocationId: selectedLocationId,
+        targetLocationId: copyTargetLocationId,
+      });
+      const targetLocName = locations.find((l) => l.id === copyTargetLocationId)?.name || 'target location';
+      await Promise.all([refreshVendors(), refreshAllItems()]);
+      setSuccessMessage(
+        `Copied "${copyVendor.displayName}" (${res.copiedItemsCount} item${res.copiedItemsCount === 1 ? '' : 's'}) to ${targetLocName}.`,
+      );
+      setCopyVendor(null);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to copy vendor to selected location.');
+    } finally {
+      setCopySubmitting(false);
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (!vendorToDelete) return;
     const { id } = vendorToDelete;
@@ -297,12 +348,40 @@ export default function VendorsPage() {
             )}
           </div>
 
-          {error && !showModal && !showEditModal && (
+          {error && !showModal && !showEditModal && !copyVendor && (
             <div className="alert alert-error">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" style={{ width: 16, height: 16, flexShrink: 0, marginTop: 1 }}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
               </svg>
               {error}
+            </div>
+          )}
+
+          {successMessage && (
+            <div
+              style={{
+                padding: '10px 14px',
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                border: '1px solid rgba(16, 185, 129, 0.35)',
+                color: '#059669',
+                fontSize: '0.875rem',
+                fontWeight: 500,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+              }}
+            >
+              <span>{successMessage}</span>
+              <button
+                type="button"
+                onClick={() => setSuccessMessage('')}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit', fontWeight: 700 }}
+                aria-label="Dismiss message"
+              >
+                &times;
+              </button>
             </div>
           )}
 
@@ -444,7 +523,19 @@ export default function VendorsPage() {
                             )}
                           </div>
                           {isAdmin && (
-                            <div style={{ display: 'flex', gap: '6px' }}>
+                            <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
+                              <button
+                                type="button"
+                                onClick={() => openCopyModal(vendor)}
+                                className="btn btn-secondary btn-sm"
+                                style={{ padding: '4px 8px', borderRadius: 'var(--radius-sm)' }}
+                                title="Copy Vendor to Another Location"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" style={{ width: 12, height: 12 }}>
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+                                </svg>
+                                Copy
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => openEditModal(vendor)}
@@ -571,6 +662,7 @@ export default function VendorsPage() {
                           {isAdmin && (
                             <td style={{ textAlign: 'right', paddingRight: 24 }}>
                               <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                                <button type="button" className="btn btn-secondary btn-sm" onClick={() => openCopyModal(vendor)}>Copy</button>
                                 <button type="button" className="btn btn-secondary btn-sm" onClick={() => openEditModal(vendor)}>Edit</button>
                                 <button type="button" className="btn btn-secondary btn-sm" style={{ color: '#ef4444', borderColor: '#fca5a5' }} onClick={() => handleDeleteClick(vendor.id, vendor.displayName, vendor.locationVendors?.length)}>Delete</button>
                               </div>
@@ -1224,6 +1316,136 @@ export default function VendorsPage() {
             </div>
           </div>
         )}
+
+        {/* Copy Vendor to Location Modal */}
+        {copyVendor && (() => {
+          const otherLocations = locations.filter((l) => l.id !== selectedLocationId);
+          const targetLocObj = otherLocations.find((l) => l.id === copyTargetLocationId);
+          const targetAlreadyHasVendor = Boolean(
+            copyTargetLocationId && copyAssignedLocIds.includes(copyTargetLocationId),
+          );
+
+          return (
+            <div className="modal-backdrop">
+              <div className="modal-panel modal-panel-sm" style={{ maxWidth: '480px' }}>
+                <button
+                  type="button"
+                  onClick={() => setCopyVendor(null)}
+                  className="modal-close"
+                  aria-label="Close modal"
+                >
+                  &times;
+                </button>
+
+                <div className="modal-header">
+                  <h2>Copy Vendor to Location</h2>
+                  <p>
+                    Copy <strong>{copyVendor.displayName}</strong>, its items, and PAR levels from{' '}
+                    <strong>{activeLocationObj?.name || 'current location'}</strong> to another location.
+                  </p>
+                </div>
+
+                {error && (
+                  <div className="alert alert-error" style={{ marginBottom: '16px' }}>
+                    {error}
+                  </div>
+                )}
+
+                {otherLocations.length === 0 ? (
+                  <div style={{ padding: '12px 0', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
+                    No other locations are available to copy this vendor to.
+                  </div>
+                ) : (
+                  <form onSubmit={handleCopySubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    <div>
+                      <label className="label" htmlFor="copy-target-location">Target Location *</label>
+                      <select
+                        id="copy-target-location"
+                        className="input"
+                        value={copyTargetLocationId}
+                        onChange={(e) => setCopyTargetLocationId(e.target.value)}
+                        required
+                      >
+                        {otherLocations.map((loc) => {
+                          const hasVendor = copyAssignedLocIds.includes(loc.id);
+                          return (
+                            <option key={loc.id} value={loc.id}>
+                              {loc.name}{hasVendor ? ' (Already has this vendor)' : ''}
+                            </option>
+                          );
+                        })}
+                      </select>
+                      {copyLoadingAssignments && (
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', display: 'block', marginTop: '4px' }}>
+                          Checking location assignments...
+                        </span>
+                      )}
+                    </div>
+
+                    {targetAlreadyHasVendor && (
+                      <div
+                        style={{
+                          padding: '10px 12px',
+                          borderRadius: '8px',
+                          backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                          border: '1px solid rgba(239, 68, 68, 0.3)',
+                          color: '#ef4444',
+                          fontSize: '0.8125rem',
+                          lineHeight: 1.4,
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: '8px',
+                        }}
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" style={{ width: 18, height: 18, flexShrink: 0, marginTop: '1px' }}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                        </svg>
+                        <div>
+                          <strong style={{ fontWeight: 650 }}>WARNING:</strong>{' '}
+                          {targetLocObj?.name || 'This location'} already has{' '}
+                          <strong>{copyVendor.displayName}</strong>. Copying will replace its active products and PAR values at{' '}
+                          {targetLocObj?.name || 'that location'} with the values from{' '}
+                          {activeLocationObj?.name || 'the current location'}.
+                        </div>
+                      </div>
+                    )}
+
+                    <div style={{ display: 'flex', gap: '12px', marginTop: '4px' }}>
+                      <button
+                        type="button"
+                        onClick={() => setCopyVendor(null)}
+                        className="btn btn-secondary"
+                        style={{ flex: 1 }}
+                        disabled={copySubmitting}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={copySubmitting || !copyTargetLocationId}
+                        className="btn btn-primary"
+                        style={{
+                          flex: 1,
+                          ...(targetAlreadyHasVendor
+                            ? { backgroundColor: '#ef4444', borderColor: '#dc2626', color: '#ffffff' }
+                            : {}),
+                        }}
+                      >
+                        {copySubmitting
+                          ? targetAlreadyHasVendor
+                            ? 'Replacing...'
+                            : 'Copying...'
+                          : targetAlreadyHasVendor
+                            ? 'Replace & Copy'
+                            : 'Copy Vendor'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
         <ConfirmDialog
           isOpen={deleteConfirmOpen}

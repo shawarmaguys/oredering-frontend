@@ -128,6 +128,11 @@ export const api = {
       }),
     removeFromLocation: (id: string, locationId: string) =>
       request<any>(`/vendors/${id}/locations/${locationId}`, { method: 'DELETE' }),
+    copyToLocation: (id: string, data: { sourceLocationId: string; targetLocationId: string }) =>
+      request<{ vendorId: string; sourceLocationId: string; targetLocationId: string; replaced: boolean; copiedItemsCount: number }>(
+        `/vendors/${id}/copy`,
+        { method: 'POST', body: JSON.stringify(data) },
+      ),
   },
   departments: {
     list: () => request<any[]>('/vendors/departments'),
