@@ -59,7 +59,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     return (
       <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden', backgroundColor: 'var(--bg-base)' }}>
         {/* Minimal branded navbar */}
-        <nav className="navbar">
+        <nav className="navbar navbar-stock">
           <div className="navbar-inner">
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div className="navbar-brand" style={{ cursor: 'default' }}>
@@ -95,8 +95,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
               <div className="navbar-logo">SG</div>
               <span className="navbar-wordmark">{t('brand_name')}</span>
             </Link>
-            <div className="navbar-sep" />
-            <span className="navbar-context">{t('operations_portal')}</span>
+            <div className="navbar-sep hidden sm:block" />
+            <span className="navbar-context hidden sm:block">{t('operations_portal')}</span>
           </div>
 
           {/* Location Filter Selector */}

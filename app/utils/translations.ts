@@ -149,6 +149,20 @@ export const translations: Record<Language, Record<string, string>> = {
     review_uncounted_btn: 'Review Uncounted',
     submit_anyway_btn: 'Submit Anyway',
 
+    // Worker count list & form
+    filter_all: 'All',
+    uncategorized: 'Uncategorized',
+    clear_search: 'Clear search',
+    show_all_items: 'Show all items',
+    no_items_match: 'No items match "{query}".',
+    uncounted_notice: 'Items with no count: {count}. They will be submitted as 0.',
+    back_to_counts: 'Back to my counts',
+    counts_to_do: 'Counts to do',
+    start_count: 'Count',
+    continue_count: 'Continue',
+    requested_at: 'Requested {time}',
+    submitted_heading: 'Submitted',
+
     // Admin Subpages & Reports
     reports_desc: 'Verify kitchen stock sheets and authorize supplier purchase orders.',
     purchase_orders_tab: '📋 Purchase Orders',
@@ -423,6 +437,20 @@ export const translations: Record<Language, Record<string, string>> = {
     confirm_uncounted_desc: '{count} artículos no han sido registrados (se enviarán con 0). ¿Desea revisarlos primero?',
     review_uncounted_btn: 'Revisar sin contar',
     submit_anyway_btn: 'Enviar de todos modos',
+
+    // Worker count list & form
+    filter_all: 'Todos',
+    uncategorized: 'Sin categoría',
+    clear_search: 'Borrar búsqueda',
+    show_all_items: 'Mostrar todos',
+    no_items_match: 'Ningún artículo coincide con "{query}".',
+    uncounted_notice: 'Artículos sin contar: {count}. Se enviarán con 0.',
+    back_to_counts: 'Volver a mis conteos',
+    counts_to_do: 'Conteos pendientes',
+    start_count: 'Contar',
+    continue_count: 'Continuar',
+    requested_at: 'Solicitado: {time}',
+    submitted_heading: 'Enviados',
 
     // Admin Subpages & Reports
     reports_desc: 'Verifique las hojas de inventario de cocina y autorice las órdenes de compra de proveedores.',
