@@ -1340,7 +1340,7 @@ export default function VendorsPage() {
                 <div className="modal-header">
                   <h2>Copy Vendor to Location</h2>
                   <p>
-                    Copy <strong>{copyVendor.displayName}</strong>, its items, and PAR levels from{' '}
+                    Copy <strong>{copyVendor.displayName}</strong> and its items from{' '}
                     <strong>{activeLocationObj?.name || 'current location'}</strong> to another location.
                   </p>
                 </div>
@@ -1403,8 +1403,8 @@ export default function VendorsPage() {
                         <div>
                           <strong style={{ fontWeight: 650 }}>WARNING:</strong>{' '}
                           {targetLocObj?.name || 'This location'} already has{' '}
-                          <strong>{copyVendor.displayName}</strong>. Copying will replace its active products and PAR values at{' '}
-                          {targetLocObj?.name || 'that location'} with the values from{' '}
+                          <strong>{copyVendor.displayName}</strong>. Copying will replace its active products at{' '}
+                          {targetLocObj?.name || 'that location'} with the ones from{' '}
                           {activeLocationObj?.name || 'the current location'}.
                         </div>
                       </div>
