@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { api } from '../../../utils/api';
 import { Item, Vendor } from './types';
 
@@ -30,6 +30,8 @@ export function EnableProductsModal({
   const [masterVendorFilter, setMasterVendorFilter] = useState('all');
   const [selectedMasterIds, setSelectedMasterIds] = useState<string[]>([]);
   const [batchEnabling, setBatchEnabling] = useState(false);
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
 
   useEffect(() => {
     if (!isOpen || !locationId || locationId === 'all') return;
@@ -52,7 +54,7 @@ export function EnableProductsModal({
         }
       } catch (err: any) {
         if (isMounted) {
-          onError(err?.message || 'Failed to load available products.');
+          onErrorRef.current(err?.message || 'Failed to load available products.');
         }
       } finally {
         if (isMounted) {
@@ -66,7 +68,7 @@ export function EnableProductsModal({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, locationId, onError]);
+  }, [isOpen, locationId]);
 
   if (!isOpen) return null;
 
@@ -82,7 +84,7 @@ export function EnableProductsModal({
     try {
       await Promise.all(
         selectedMasterIds.map((itemId) =>
-          api.items.assignToLocation(itemId, locationId, 0)
+          api.items.assignToLocation(itemId, locationId)
         )
       );
       setMasterItems((prev) => prev.filter((i) => !selectedMasterIds.includes(i.id)));
